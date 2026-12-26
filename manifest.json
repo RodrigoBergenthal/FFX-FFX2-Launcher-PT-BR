@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-26T20:40:00Z",
+  "updatedAt": "2026-12-26T21:54:00Z",
   "launcher": {
     "version": "2.0.1",
     "releaseNotes": "Busca inteligente automática da Steam (Registro Steam App 359870 + libraryfolders.vdf + appmanifest_359870.acf + varredura C..Z sem precisar escolher pasta), contagem exata de 2.084 arquivos e verificação instantânea no GitHub sem atraso de cache.",
@@ -23,12 +23,12 @@
     "notes": "External File Loader atualizado para FFX.exe e FFX-2.exe (build Steam 10/09/2026)."
   },
   "unifiedTranslation": {
-    "version": "2.0",
-    "releaseNotes": "Pacote unificado otimizado (17,76 MB): Final Fantasy X PT-BR (933 arquivos) + Final Fantasy X-2 & Last Mission PT-BR (1.151 arquivos) + External File Loader via data\\mods sem alterar os arquivos VBF.",
-    "downloadUrl": "https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/download/v2.0.0/FFX-FFX2-Traducao-PTBR-v2.0.zip",
-    "releasePageUrl": "https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/tag/v2.0.0",
-    "sha256": "FC66B635939DD25BA773B8B2577504A52E73666EA397275918B85E2EAC5772B4",
-    "sizeBytes": 18625080,
+    "version": "2.1",
+    "releaseNotes": "Telas iniciais do Final Fantasy X (título e tela FINAL FANTASY X PROJECT) limpas e restauradas com a arte original da Steam + linha de créditos minimalista preservando Brazilian Warriors, Tribo Gamer e RodrigoBergenthal.",
+    "downloadUrl": "https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/download/v2.1.0/FFX-FFX2-Traducao-PTBR-v2.1.zip",
+    "releasePageUrl": "https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/tag/v2.1.0",
+    "sha256": "66852895ECB76BF65A502382D33BF8F7ADC5F7A4C62DA8A6EA1681396D2FBDE5",
+    "sizeBytes": 18555441,
     "expectedFfxFiles": 933,
     "expectedFfx2Files": 1151,
     "expectedTotalModFiles": 2084
