@@ -6,6 +6,9 @@ namespace FfxLauncher.Services;
 
 public sealed class ManifestService
 {
+    public const string ApiManifestUrl =
+        "https://api.github.com/repos/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/contents/manifest.json";
+
     public const string DefaultManifestUrl =
         "https://raw.githubusercontent.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/main/manifest.json";
 
@@ -14,13 +17,32 @@ public sealed class ManifestService
     private static HttpClient CreateClient()
     {
         var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("FFX-FFX2-Traducao-PTBR/2.0");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("FFX-FFX2-Traducao-PTBR/2.0.1");
         client.DefaultRequestHeaders.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue { NoCache = true };
         return client;
     }
 
     public async Task<(RemoteManifest Manifest, bool FromRemote, string StatusMessage)> FetchAsync(CancellationToken ct = default)
     {
+        Exception? lastError = null;
+
+        // 1. Try GitHub API raw media type first (instant updates, zero Fastly CDN lag)
+        try
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Get, ApiManifestUrl);
+            req.Headers.Accept.ParseAdd("application/vnd.github.raw+json");
+            using var resp = await Http.SendAsync(req, ct);
+            if (resp.IsSuccessStatusCode)
+            {
+                var json = await resp.Content.ReadAsStringAsync(ct);
+                var parsed = JsonSerializer.Deserialize<RemoteManifest>(json);
+                if (parsed is not null && !string.IsNullOrWhiteSpace(parsed.UnifiedTranslation?.DownloadUrl))
+                    return (parsed, true, "Conectado ao GitHub");
+            }
+        }
+        catch (Exception ex) { lastError = ex; }
+
+        // 2. Fallback to raw.githubusercontent.com
         try
         {
             var url = $"{DefaultManifestUrl}?t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
@@ -29,16 +51,11 @@ public sealed class ManifestService
             var json = await resp.Content.ReadAsStringAsync(ct);
             var parsed = JsonSerializer.Deserialize<RemoteManifest>(json);
             if (parsed is not null && !string.IsNullOrWhiteSpace(parsed.UnifiedTranslation?.DownloadUrl))
-            {
                 return (parsed, true, "Conectado ao GitHub");
-            }
         }
-        catch (Exception ex)
-        {
-            return (CreateFallbackManifest(), false, $"Offline ({ex.Message})");
-        }
+        catch (Exception ex) { lastError = ex; }
 
-        return (CreateFallbackManifest(), false, "Referência local");
+        return (CreateFallbackManifest(), false, lastError is null ? "Referência local" : $"Offline ({lastError.Message})");
     }
 
     public static RemoteManifest CreateFallbackManifest() => new()

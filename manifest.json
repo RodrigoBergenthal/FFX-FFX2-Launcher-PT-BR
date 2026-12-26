@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-26T20:32:00Z",
+  "updatedAt": "2026-12-26T20:40:00Z",
   "launcher": {
-    "version": "2.0.0",
-    "releaseNotes": "Visual renovado no estilo Final Fantasy X com 3 botões diretos (Instalar, Reparar, Verificar Atualização) e pacote unificado otimizado de 17,8 MB para FFX + FFX-2 + Last Mission via data\\mods (zero modificação de arquivos VBF).",
-    "downloadUrl": "https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/download/v2.0.0/FFX-FFX2-Launcher-PTBR.exe",
-    "releasePageUrl": "https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/tag/v2.0.0",
-    "sha256": "544179260BD80CFC5527C6CB75B290E17101BEBB611053315F7429E21DF62781"
+    "version": "2.0.1",
+    "releaseNotes": "Busca inteligente automática da Steam (Registro Steam App 359870 + libraryfolders.vdf + appmanifest_359870.acf + varredura C..Z sem precisar escolher pasta), contagem exata de 2.084 arquivos e verificação instantânea no GitHub sem atraso de cache.",
+    "downloadUrl": "https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/download/v2.0.1/FFX-FFX2-Launcher-PTBR.exe",
+    "releasePageUrl": "https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/tag/v2.0.1",
+    "sha256": "9FA41F58B40BF27836EBDA808D346865550FD1F328089A0D6E0590F8AE0CCC5B"
   },
   "supportedSteamBuild": {
     "buildDate": "2026-09-10",

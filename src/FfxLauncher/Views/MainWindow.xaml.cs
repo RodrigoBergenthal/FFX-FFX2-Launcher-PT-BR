@@ -34,11 +34,9 @@ public partial class MainWindow : Window
     {
         SpawnPyreflies();
 
-        if (string.IsNullOrWhiteSpace(_state.GameDirectory) || !SteamLocator.IsValidGameDirectory(_state.GameDirectory))
-        {
-            _state.GameDirectory = SteamLocator.FindGameDirectory(_state.GameDirectory);
-            _state.Save();
-        }
+        // Always run smart automatic Steam detection (AppID 359870 Registry -> VDF/ACF -> C..Z scan)
+        _state.GameDirectory = await Task.Run(() => SteamLocator.FindGameDirectory(_state.GameDirectory));
+        _state.Save();
 
         await CheckUpdatesAsync(interactive: false);
     }
@@ -221,7 +219,11 @@ public partial class MainWindow : Window
     {
         TxtHeadline.Text = _diag.Headline;
         TxtDetail.Text = _diag.Detail;
-        TxtGamePathShort.Text = _diag.GameFound ? _diag.GameDirectory : "Pasta Steam não localizada";
+        TxtGamePathShort.Text = _diag.GameFound
+            ? $"Steam detectada ✓  ({System.IO.Path.GetPathRoot(_diag.GameDirectory)?.TrimEnd('\\')} · FFX & FFX-2)"
+            : "Jogo não localizado automaticamente";
+        TxtGamePathShort.ToolTip = _diag.GameFound ? _diag.GameDirectory : null;
+        BtnRescanFolder.Visibility = _diag.GameFound ? Visibility.Collapsed : Visibility.Visible;
 
         var dotColor = _diag.OverallStatus switch
         {
@@ -277,9 +279,21 @@ public partial class MainWindow : Window
         if (_isBusy) return;
         if (!_diag.GameFound)
         {
-            MessageBox.Show("Selecione primeiro a pasta do jogo (FINAL FANTASY FFX&FFX-2 HD Remaster) em 'Alterar pasta'.",
-                "Pasta do Jogo", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            // Retry smart auto-search first before alerting the user
+            SetBusy(true, "Buscando instalação na Steam...", null);
+            _state.GameDirectory = await Task.Run(() => SteamLocator.FindGameDirectory());
+            _state.Save();
+            await RefreshOnlyAsync();
+            SetBusy(false);
+
+            if (!_diag.GameFound)
+            {
+                MessageBox.Show(
+                    "Não foi possível localizar FINAL FANTASY X/X-2 HD Remaster automaticamente.\n" +
+                    "Verifique se o jogo está instalado pela Steam e tente novamente.",
+                    "Jogo não encontrado", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
         }
 
         // Offer to clean legacy 20 GB Tribo Gamer backup if detected
@@ -367,25 +381,32 @@ public partial class MainWindow : Window
     private async void BtnCheckUpdate_Click(object sender, RoutedEventArgs e)
         => await CheckUpdatesAsync(interactive: true);
 
-    private async void BtnBrowseFolder_Click(object sender, RoutedEventArgs e)
+    private async void BtnRescanFolder_Click(object sender, RoutedEventArgs e)
     {
         if (_isBusy) return;
-        var dlg = new OpenFolderDialog
-        {
-            Title = "Selecione a pasta FINAL FANTASY FFX&FFX-2 HD Remaster"
-        };
-        if (dlg.ShowDialog() != true) return;
-
-        if (!SteamLocator.IsValidGameDirectory(dlg.FolderName))
-        {
-            MessageBox.Show("A pasta selecionada não contém FFX.exe ou FFX-2.exe.",
-                "Pasta Inválida", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-
-        _state.GameDirectory = dlg.FolderName;
+        SetBusy(true, "Buscando jogo automaticamente em todos os discos...", null);
+        _state.GameDirectory = await Task.Run(() => SteamLocator.FindGameDirectory());
         _state.Save();
         await RefreshOnlyAsync();
+        SetBusy(false);
+
+        if (!_diag.GameFound)
+        {
+            var ask = MessageBox.Show(
+                "A busca automática não encontrou o jogo nos diretórios da Steam.\n" +
+                "Deseja apontar manualmente para a pasta do jogo?",
+                "Busca Inteligente", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (ask == MessageBoxResult.Yes)
+            {
+                var dlg = new OpenFolderDialog { Title = "Selecione a pasta FINAL FANTASY FFX&FFX-2 HD Remaster" };
+                if (dlg.ShowDialog() == true && SteamLocator.IsValidGameDirectory(dlg.FolderName))
+                {
+                    _state.GameDirectory = dlg.FolderName;
+                    _state.Save();
+                    await RefreshOnlyAsync();
+                }
+            }
+        }
     }
 
     private async void BtnRemove_Click(object sender, RoutedEventArgs e)

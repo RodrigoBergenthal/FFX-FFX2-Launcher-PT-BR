@@ -29,7 +29,7 @@ public sealed class DiagnosticService
             res.GameFound = false;
             res.OverallStatus = InstallStatus.GameNotFound;
             res.Headline = "Pasta do jogo não encontrada";
-            res.Detail = "Clique em 'Alterar pasta' abaixo e selecione FINAL FANTASY FFX&FFX-2 HD Remaster.";
+            res.Detail = "Verifique se FINAL FANTASY X/X-2 HD Remaster está instalado pela Steam.";
             return res;
         }
 
@@ -67,15 +67,18 @@ public sealed class DiagnosticService
         // Count installed files in data\mods for both games
         var ffxModsA = Path.Combine(gameDir, "data", "mods", "ffx_ps2", "ffx");
         var ffxModsB = Path.Combine(gameDir, "data", "mods", "ffx_data");
-        var ffx2Mods = Path.Combine(gameDir, "data", "mods", "ffx_ps2", "ffx2");
+        var ffx2ModsA = Path.Combine(gameDir, "data", "mods", "ffx_ps2", "ffx2");
+        var ffx2ModsB = Path.Combine(gameDir, "data", "mods", "ffx-2_data");
 
         int ffxCount = 0;
         if (Directory.Exists(ffxModsA)) ffxCount += Directory.EnumerateFiles(ffxModsA, "*", SearchOption.AllDirectories).Count();
         if (Directory.Exists(ffxModsB)) ffxCount += Directory.EnumerateFiles(ffxModsB, "*", SearchOption.AllDirectories).Count();
         res.FfxModFileCount = ffxCount;
 
-        if (Directory.Exists(ffx2Mods))
-            res.Ffx2ModFileCount = Directory.EnumerateFiles(ffx2Mods, "*", SearchOption.AllDirectories).Count();
+        int ffx2Count = 0;
+        if (Directory.Exists(ffx2ModsA)) ffx2Count += Directory.EnumerateFiles(ffx2ModsA, "*", SearchOption.AllDirectories).Count();
+        if (Directory.Exists(ffx2ModsB)) ffx2Count += Directory.EnumerateFiles(ffx2ModsB, "*", SearchOption.AllDirectories).Count();
+        res.Ffx2ModFileCount = ffx2Count;
 
         // Check if legacy 20 GB VBF backup still exists
         var backupVbf = Path.Combine(gameDir, "Backup", "data", "FFX_Data.vbf");

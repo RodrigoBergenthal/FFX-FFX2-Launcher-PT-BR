@@ -226,11 +226,11 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock x:Name="TxtGamePathShort" Text="Steam: detectando..."
+                            <TextBlock x:Name="TxtGamePathShort" Text="Busca inteligente: localizando jogo..."
                                        FontSize="11.5" Foreground="#64748B" VerticalAlignment="Center"
-                                       MaxWidth="370" TextTrimming="CharacterEllipsis"/>
-                            <Button Style="{StaticResource LinkButton}" Content="Alterar pasta"
-                                    Click="BtnBrowseFolder_Click" Margin="8,0,0,0"/>
+                                       MaxWidth="440" TextTrimming="CharacterEllipsis"/>
+                            <Button x:Name="BtnRescanFolder" Style="{StaticResource LinkButton}" Content="Buscar novamente"
+                                    Click="BtnRescanFolder_Click" Visibility="Collapsed" Margin="8,0,0,0"/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">

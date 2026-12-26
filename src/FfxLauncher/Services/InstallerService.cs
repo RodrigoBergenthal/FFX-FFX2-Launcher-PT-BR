@@ -72,6 +72,7 @@ public sealed class InstallerService
                     DeleteDirectoryIfExists(Path.Combine(gameDir, "data", "mods", "ffx_ps2", "ffx"));
                     DeleteDirectoryIfExists(Path.Combine(gameDir, "data", "mods", "ffx_ps2", "ffx2"));
                     DeleteDirectoryIfExists(Path.Combine(gameDir, "data", "mods", "ffx_data"));
+                    DeleteDirectoryIfExists(Path.Combine(gameDir, "data", "mods", "ffx-2_data"));
                 }
 
                 var allowedRootFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -124,6 +125,7 @@ public sealed class InstallerService
         DeleteDirectoryIfExists(Path.Combine(gameDir, "data", "mods", "ffx_ps2", "ffx"));
         DeleteDirectoryIfExists(Path.Combine(gameDir, "data", "mods", "ffx_ps2", "ffx2"));
         DeleteDirectoryIfExists(Path.Combine(gameDir, "data", "mods", "ffx_data"));
+        DeleteDirectoryIfExists(Path.Combine(gameDir, "data", "mods", "ffx-2_data"));
 
         TryDeleteIfEmpty(Path.Combine(gameDir, "data", "mods", "ffx_ps2"));
         TryDeleteIfEmpty(Path.Combine(gameDir, "data", "mods"));

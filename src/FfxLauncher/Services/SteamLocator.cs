@@ -4,67 +4,148 @@ using Microsoft.Win32;
 
 namespace FfxLauncher.Services;
 
+/// <summary>
+/// Busca inteligente da instalação Steam de FINAL FANTASY X/X-2 HD Remaster (AppID 359870):
+/// 1. Registro Windows "Steam App 359870" (InstallLocation — 64-bit e WOW6432Node)
+/// 2. libraryfolders.vdf + appmanifest_359870.acf (installdir) de cada biblioteca Steam
+/// 3. Varredura em discos fixos C..Z (Steam, SteamLibrary, Program Files, Games, Jogos)
+/// Prioridade: pasta com exe + data\FFX_Data.vbf / FFX2_Data.vbf > pasta apenas com exe.
+/// </summary>
 public static class SteamLocator
 {
+    private const string SteamAppId = "359870";
     private const string GameFolderName = "FINAL FANTASY FFX&FFX-2 HD Remaster";
 
-    public static string? FindGameDirectory(string? preferredPath = null)
+    public static string? FindGameDirectory(string? cachedPath = null)
     {
-        if (!string.IsNullOrWhiteSpace(preferredPath) && IsValidGameDirectory(preferredPath))
-            return preferredPath;
-
         var candidates = new List<string>();
 
-        // 1. Query Steam install path from Windows Registry
+        // 0. Cached path (if still valid)
+        if (!string.IsNullOrWhiteSpace(cachedPath))
+            candidates.Add(cachedPath);
+
+        // 1. Windows Uninstall Registry for Steam App 359870 (exact InstallLocation)
+        TryAddRegistryInstallLocation(Registry.LocalMachine, $@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App {SteamAppId}", candidates);
+        TryAddRegistryInstallLocation(Registry.LocalMachine, $@"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Steam App {SteamAppId}", candidates);
+        TryAddRegistryInstallLocation(Registry.CurrentUser, $@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App {SteamAppId}", candidates);
+
+        // 2. Steam root + libraryfolders.vdf + appmanifest_359870.acf
+        var steamLibraries = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var steamPath = GetSteamInstallPath();
         if (!string.IsNullOrWhiteSpace(steamPath))
         {
-            candidates.Add(Path.Combine(steamPath, "steamapps", "common", GameFolderName));
-
-            // Parse libraryfolders.vdf for additional Steam drives (e.g. D:\Steam, E:\SteamLibrary)
+            steamLibraries.Add(steamPath);
             var vdfPath = Path.Combine(steamPath, "steamapps", "libraryfolders.vdf");
             if (File.Exists(vdfPath))
             {
                 try
                 {
                     var text = File.ReadAllText(vdfPath);
-                    var matches = Regex.Matches(text, "\"path\"\\s+\"([^\"]+)\"");
-                    foreach (Match m in matches)
+                    foreach (Match m in Regex.Matches(text, "\"path\"\\s+\"([^\"]+)\""))
                     {
-                        var lib = m.Groups[1].Value.Replace(@"\\", @"\");
-                        candidates.Add(Path.Combine(lib, "steamapps", "common", GameFolderName));
+                        var lib = m.Groups[1].Value.Replace(@"\\", @"\").Trim();
+                        if (!string.IsNullOrWhiteSpace(lib))
+                            steamLibraries.Add(lib);
                     }
                 }
-                catch
+                catch { }
+            }
+        }
+
+        foreach (var lib in steamLibraries)
+        {
+            // Check appmanifest_359870.acf for exact installdir first
+            var acfPath = Path.Combine(lib, "steamapps", $"appmanifest_{SteamAppId}.acf");
+            if (File.Exists(acfPath))
+            {
+                try
                 {
-                    // Ignore VDF parse errors
+                    var acf = File.ReadAllText(acfPath);
+                    var m = Regex.Match(acf, "\"installdir\"\\s+\"([^\"]+)\"", RegexOptions.IgnoreCase);
+                    if (m.Success)
+                    {
+                        candidates.Add(Path.Combine(lib, "steamapps", "common", m.Groups[1].Value.Trim()));
+                    }
+                }
+                catch { }
+            }
+            candidates.Add(Path.Combine(lib, "steamapps", "common", GameFolderName));
+        }
+
+        // 3. Scan common Steam library roots across all fixed drives C..Z
+        foreach (var drive in DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady))
+        {
+            var root = drive.RootDirectory.FullName;
+            var libRoots = new[]
+            {
+                Path.Combine(root, "Steam"),
+                Path.Combine(root, "SteamLibrary"),
+                Path.Combine(root, "Program Files (x86)", "Steam"),
+                Path.Combine(root, "Program Files", "Steam"),
+                Path.Combine(root, "Games", "Steam"),
+                Path.Combine(root, "Games", "SteamLibrary"),
+                Path.Combine(root, "Jogos", "Steam"),
+                Path.Combine(root, "Jogos", "SteamLibrary"),
+                Path.Combine(root, "SteamGames")
+            };
+
+            foreach (var libRoot in libRoots)
+            {
+                var common = Path.Combine(libRoot, "steamapps", "common");
+                candidates.Add(Path.Combine(common, GameFolderName));
+                if (Directory.Exists(common))
+                {
+                    try
+                    {
+                        foreach (var sub in Directory.EnumerateDirectories(common, "*FFX*"))
+                            candidates.Add(sub);
+                    }
+                    catch { }
                 }
             }
         }
 
-        // 2. Fallback common Steam library locations across fixed drives
-        foreach (var drive in DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady))
-        {
-            var root = drive.RootDirectory.FullName;
-            candidates.Add(Path.Combine(root, "Steam", "steamapps", "common", GameFolderName));
-            candidates.Add(Path.Combine(root, "SteamLibrary", "steamapps", "common", GameFolderName));
-            candidates.Add(Path.Combine(root, "Program Files (x86)", "Steam", "steamapps", "common", GameFolderName));
-            candidates.Add(Path.Combine(root, "Games", "Steam", "steamapps", "common", GameFolderName));
-        }
+        // Score candidates: exe + data\VBF (score 3) > exe only (score 1)
+        string? best = null;
+        int bestScore = 0;
 
         foreach (var path in candidates.Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            if (IsValidGameDirectory(path))
-                return path;
+            int score = ScoreCandidate(path);
+            if (score > bestScore)
+            {
+                bestScore = score;
+                best = path;
+                if (bestScore >= 3) break;
+            }
         }
 
-        return null;
+        return best;
     }
 
-    public static bool IsValidGameDirectory(string? path)
+    private static int ScoreCandidate(string? path)
     {
-        if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path)) return false;
-        return File.Exists(Path.Combine(path, "FFX.exe")) || File.Exists(Path.Combine(path, "FFX-2.exe"));
+        if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path)) return 0;
+        bool hasExe = File.Exists(Path.Combine(path, "FFX.exe")) || File.Exists(Path.Combine(path, "FFX-2.exe"));
+        if (!hasExe) return 0;
+
+        bool hasVbf = File.Exists(Path.Combine(path, "data", "FFX_Data.vbf")) ||
+                      File.Exists(Path.Combine(path, "data", "FFX2_Data.vbf"));
+        return hasVbf ? 3 : 1;
+    }
+
+    public static bool IsValidGameDirectory(string? path) => ScoreCandidate(path) > 0;
+
+    private static void TryAddRegistryInstallLocation(RegistryKey hive, string subKey, List<string> target)
+    {
+        try
+        {
+            using var key = hive.OpenSubKey(subKey);
+            var loc = key?.GetValue("InstallLocation") as string;
+            if (!string.IsNullOrWhiteSpace(loc))
+                target.Add(loc.Trim().Trim('"'));
+        }
+        catch { }
     }
 
     private static string? GetSteamInstallPath()
