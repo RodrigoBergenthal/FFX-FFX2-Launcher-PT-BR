@@ -1,0 +1,46 @@
+name: Build .NET 8 WPF
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-validate:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Validate manifest.json schema
+        shell: pwsh
+        run: |
+          $m = Get-Content -LiteralPath manifest.json -Raw | ConvertFrom-Json
+          if (-not $m.launcher.version) { throw 'Missing launcher.version' }
+          if (-not $m.unifiedTranslation.version) { throw 'Missing unifiedTranslation.version' }
+          if (-not $m.unifiedTranslation.sha256) { throw 'Missing unifiedTranslation.sha256' }
+          Write-Host "manifest.json OK -> App v$($m.launcher.version) | Unified Pack v$($m.unifiedTranslation.version)"
+
+      - name: Restore dependencies
+        run: dotnet restore src\FfxLauncher\FfxLauncher.csproj
+
+      - name: Build Release
+        run: dotnet build src\FfxLauncher\FfxLauncher.csproj -c Release --no-restore
+
+      - name: Publish Single-File EXE (win-x64)
+        run: dotnet publish src\FfxLauncher\FfxLauncher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:DebugSymbols=false -o artifacts
+
+      - name: Verify published binary
+        shell: pwsh
+        run: |
+          $exe = Get-Item artifacts\FFX-FFX2-Launcher-PTBR.exe
+          $sha = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash
+          Write-Host "Built: $($exe.Name) ($([Math]::Round($exe.Length / 1MB, 2)) MB) | SHA-256: $sha"

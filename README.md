@@ -4,6 +4,7 @@
 
 **Instalador e Atualizador Unificado (FFX + FFX-2 + Last Mission) em Português do Brasil para Steam**
 
+[![Build .NET 8](https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/actions/workflows/build.yml/badge.svg)](https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/actions/workflows/build.yml)
 [![Versão](https://img.shields.io/badge/Vers%C3%A3o-v2.0.1-22d3ee?style=for-the-badge)](https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/latest)
 [![Pacote](https://img.shields.io/badge/Pacote%20Unificado-17%2C8%20MB-f59e0b?style=for-the-badge)](https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/latest)
 [![Guia na Steam](https://img.shields.io/badge/Guia%20na%20Steam-Comunidade%20BR-1b2838?style=for-the-badge&logo=steam&logoColor=white)](https://steamcommunity.com/sharedfiles/filedetails/?id=3789483298)
