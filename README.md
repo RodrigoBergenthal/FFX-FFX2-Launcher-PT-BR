@@ -6,6 +6,7 @@
 
 [![Versão](https://img.shields.io/badge/Vers%C3%A3o-v2.0.1-22d3ee?style=for-the-badge)](https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/latest)
 [![Pacote](https://img.shields.io/badge/Pacote%20Unificado-17%2C8%20MB-f59e0b?style=for-the-badge)](https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/latest)
+[![Guia na Steam](https://img.shields.io/badge/Guia%20na%20Steam-Comunidade%20BR-1b2838?style=for-the-badge&logo=steam&logoColor=white)](https://steamcommunity.com/sharedfiles/filedetails/?id=3789483298)
 [![Plataforma](https://img.shields.io/badge/Windows%2010%2F11-64--bit-0ea5e9?style=for-the-badge)](#como-usar-passo-a-passo)
 [![Steam Deck](https://img.shields.io/badge/Steam%20Deck%20%2F%20Linux-ZIP%20Manual-10b981?style=for-the-badge)](#steam-deck--linux-proton)
 [![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-64748b?style=for-the-badge)](LICENSE)
@@ -131,6 +132,13 @@ Todos os arquivos baixados pelo aplicativo passam por verificação rigorosa de 
   ```powershell
   dotnet publish src\FfxLauncher\FfxLauncher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:DebugSymbols=false -o dist
   ```
+
+---
+
+## Comunidade & Suporte
+
+- **Guia Oficial na Steam:** [Comunidade Steam — Tradução PT-BR FFX & FFX-2](https://steamcommunity.com/sharedfiles/filedetails/?id=3789483298)
+- Se o projeto te ajudou, deixe uma **estrela (★)** aqui no GitHub e um **joinha (👍)** no guia da Steam para ajudar mais jogadores brasileiros!
 
 ---
 
