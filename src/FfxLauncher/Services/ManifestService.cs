@@ -14,7 +14,7 @@ public sealed class ManifestService
     private static HttpClient CreateClient()
     {
         var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("FFX-FFX2-Launcher-PTBR/1.0");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("FFX-FFX2-Traducao-PTBR/2.0");
         client.DefaultRequestHeaders.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue { NoCache = true };
         return client;
     }
@@ -23,34 +23,33 @@ public sealed class ManifestService
     {
         try
         {
-            // Cache-busting query ensures GitHub raw CDN returns fresh updates immediately
             var url = $"{DefaultManifestUrl}?t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
             using var resp = await Http.GetAsync(url, ct);
             resp.EnsureSuccessStatusCode();
             var json = await resp.Content.ReadAsStringAsync(ct);
             var parsed = JsonSerializer.Deserialize<RemoteManifest>(json);
-            if (parsed is not null)
+            if (parsed is not null && !string.IsNullOrWhiteSpace(parsed.UnifiedTranslation?.DownloadUrl))
             {
-                return (parsed, true, $"Manifesto online sincronizado ({parsed.UpdatedAt}).");
+                return (parsed, true, "Conectado ao GitHub");
             }
         }
         catch (Exception ex)
         {
-            return (CreateFallbackManifest(), false, $"Modo offline (usando referência local): {ex.Message}");
+            return (CreateFallbackManifest(), false, $"Offline ({ex.Message})");
         }
 
-        return (CreateFallbackManifest(), false, "Usando manifesto de referência embutido.");
+        return (CreateFallbackManifest(), false, "Referência local");
     }
 
     public static RemoteManifest CreateFallbackManifest() => new()
     {
-        SchemaVersion = 1,
-        UpdatedAt = "2026-12-26T20:00:00Z",
+        SchemaVersion = 2,
+        UpdatedAt = "2026-12-26T20:30:00Z",
         Launcher = new LauncherManifestInfo
         {
-            Version = "1.0.0",
-            ReleaseNotes = "Versão inicial do Launcher Unificado PT-BR.",
-            DownloadUrl = "https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/download/v1.0.0/FFX-FFX2-Launcher-PTBR.exe",
+            Version = "2.0.0",
+            ReleaseNotes = "Visual renovado no estilo Final Fantasy X com 3 botões diretos (Instalar, Reparar, Verificar Atualização) e pacote unificado otimizado de 17,8 MB para FFX + FFX-2 sem modificar arquivos VBF.",
+            DownloadUrl = "https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/download/v2.0.0/FFX-FFX2-Launcher-PTBR.exe",
             ReleasePageUrl = "https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/latest",
             Sha256 = ""
         },
@@ -68,26 +67,19 @@ public sealed class ManifestService
             Ff10FileLoaderSha256 = "A9FF3A657D15E0DCDAA8C05FD274A70F9E0DF595C6A799244DE9740F0ACB207A",
             Dinput8Sha256 = "F46FA3BDD8FD3DEEB1A3CC32DA2927346F88C4410D92100056E5E3FB886E8E3C",
             SimpleLogSha256 = "CED4BFA774850EEA4CC513A7D19F87EADED87414F40B9204541438A173CABE2D",
-            Notes = "External File Loader atualizado para o patch Steam de 10/09/2026."
+            Notes = "External File Loader compatível com FFX.exe e FFX-2.exe (build Steam 10/09/2026)."
         },
-        Ffx2Translation = new Ffx2ManifestInfo
+        UnifiedTranslation = new UnifiedTranslationManifestInfo
         {
-            Version = "1.2",
-            ReleaseNotes = "Tradução completa do FFX-2 HD Remaster + Last Mission com External File Loader atualizado.",
-            DownloadUrl = "https://github.com/RodrigoBergenthal/FFX-2-Traducao-PT-BR/releases/download/v1.2/FFX-2-Traducao-PT-BR-v1.2.zip",
-            ReleasePageUrl = "https://github.com/RodrigoBergenthal/FFX-2-Traducao-PT-BR/releases/tag/v1.2",
-            Sha256 = "FE2CB87B577FF263F38E5F4277CCFFDB03FDC73FD7C9F49E9F32B3F3EC959266",
-            ExpectedModFileCount = 1151
-        },
-        FfxTranslation = new FfxManifestInfo
-        {
-            Version = "1.2 (Tribo Gamer / Central de Traduções)",
-            OfficialPageUrl = "https://www.centraldetraducoes.net.br/2017/04/traducao-do-final-fantasy-x-hd-remaster-pc.html",
-            ArchivePassword = "centraldetraducoes.net.br",
-            KnownTranslatedFfxVbfSize = 20800492437,
-            KnownTranslatedMetamenuVbfSize = 36982389,
-            Credits = "Tribo Gamer / Central de Traduções (Rhadamants, Heero Yui, Sergio-F, Brtraducoes, TyAgO-ExTrEmE)",
-            Notes = "Instalador oficial distribuído pela Central de Traduções."
+            Version = "2.0",
+            ReleaseNotes = "Pacote unificado otimizado (17,8 MB): Final Fantasy X PT-BR (933 arquivos) + Final Fantasy X-2 & Last Mission PT-BR (1.151 arquivos) + External File Loader via data\\mods sem alterar os arquivos VBF.",
+            DownloadUrl = "https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/download/v2.0.0/FFX-FFX2-Traducao-PTBR-v2.0.zip",
+            ReleasePageUrl = "https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/tag/v2.0.0",
+            Sha256 = "FC66B635939DD25BA773B8B2577504A52E73666EA397275918B85E2EAC5772B4",
+            SizeBytes = 18625080,
+            ExpectedFfxFiles = 933,
+            ExpectedFfx2Files = 1151,
+            ExpectedTotalModFiles = 2084
         }
     };
 

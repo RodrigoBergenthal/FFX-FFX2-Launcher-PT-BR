@@ -7,4 +7,5 @@ publish/
 *.vs/
 *.log
 dist/
+dist-*/
 Output/

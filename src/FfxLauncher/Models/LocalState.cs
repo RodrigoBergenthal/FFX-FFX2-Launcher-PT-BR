@@ -6,11 +6,8 @@ namespace FfxLauncher.Models;
 public sealed class LocalState
 {
     public string? GameDirectory { get; set; }
-    public string? InstalledFfx2Version { get; set; }
+    public string? InstalledUnifiedVersion { get; set; }
     public DateTime? LastUpdateCheckUtc { get; set; }
-    public bool AutoCheckUpdatesOnStartup { get; set; } = true;
-    public bool LaunchViaSteamProtocol { get; set; } = false;
-    public List<string> InstalledFfx2Files { get; set; } = new();
 
     private static string StateFilePath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -27,10 +24,7 @@ public sealed class LocalState
                 return JsonSerializer.Deserialize<LocalState>(json) ?? new LocalState();
             }
         }
-        catch
-        {
-            // Return fresh state on corrupted config
-        }
+        catch { }
         return new LocalState();
     }
 
@@ -43,9 +37,6 @@ public sealed class LocalState
             var json = JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true });
             File.WriteAllText(StateFilePath, json);
         }
-        catch
-        {
-            // Non-fatal
-        }
+        catch { }
     }
 }

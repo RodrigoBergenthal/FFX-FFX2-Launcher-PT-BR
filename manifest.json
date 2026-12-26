@@ -1,12 +1,12 @@
 {
-  "schemaVersion": 1,
-  "updatedAt": "2026-12-26T20:00:00Z",
+  "schemaVersion": 2,
+  "updatedAt": "2026-12-26T20:32:00Z",
   "launcher": {
-    "version": "1.0.0",
-    "releaseNotes": "Lançamento inicial do Launcher Unificado PT-BR para FFX & FFX-2 HD Remaster (Steam) com verificador de atualizações, gerenciamento do FFX-2 PT-BR v1.2, integração oficial com o FFX PT-BR (Tribo Gamer / Central de Traduções) e diagnóstico de integridade.",
-    "downloadUrl": "https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/download/v1.0.0/FFX-FFX2-Launcher-PTBR.exe",
-    "releasePageUrl": "https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/tag/v1.0.0",
-    "sha256": "3A6672A12BE25EF789EFD0C1944DBFA1990A32FFE71342EB1A5ADDBB05C3391B"
+    "version": "2.0.0",
+    "releaseNotes": "Visual renovado no estilo Final Fantasy X com 3 botões diretos (Instalar, Reparar, Verificar Atualização) e pacote unificado otimizado de 17,8 MB para FFX + FFX-2 + Last Mission via data\\mods (zero modificação de arquivos VBF).",
+    "downloadUrl": "https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/download/v2.0.0/FFX-FFX2-Launcher-PTBR.exe",
+    "releasePageUrl": "https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/tag/v2.0.0",
+    "sha256": "544179260BD80CFC5527C6CB75B290E17101BEBB611053315F7429E21DF62781"
   },
   "supportedSteamBuild": {
     "buildDate": "2026-09-10",
@@ -20,23 +20,34 @@
     "ff10FileLoaderSha256": "A9FF3A657D15E0DCDAA8C05FD274A70F9E0DF595C6A799244DE9740F0ACB207A",
     "dinput8Sha256": "F46FA3BDD8FD3DEEB1A3CC32DA2927346F88C4410D92100056E5E3FB886E8E3C",
     "simpleLogSha256": "CED4BFA774850EEA4CC513A7D19F87EADED87414F40B9204541438A173CABE2D",
-    "notes": "External File Loader atualizado com offsets para o patch Steam de 10/09/2026 (FFX.exe e FFX-2.exe)."
+    "notes": "External File Loader atualizado para FFX.exe e FFX-2.exe (build Steam 10/09/2026)."
+  },
+  "unifiedTranslation": {
+    "version": "2.0",
+    "releaseNotes": "Pacote unificado otimizado (17,76 MB): Final Fantasy X PT-BR (933 arquivos) + Final Fantasy X-2 & Last Mission PT-BR (1.151 arquivos) + External File Loader via data\\mods sem alterar os arquivos VBF.",
+    "downloadUrl": "https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/download/v2.0.0/FFX-FFX2-Traducao-PTBR-v2.0.zip",
+    "releasePageUrl": "https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/tag/v2.0.0",
+    "sha256": "FC66B635939DD25BA773B8B2577504A52E73666EA397275918B85E2EAC5772B4",
+    "sizeBytes": 18625080,
+    "expectedFfxFiles": 933,
+    "expectedFfx2Files": 1151,
+    "expectedTotalModFiles": 2084
   },
   "ffx2Translation": {
     "version": "1.2",
-    "releaseNotes": "Tradução completa do FFX-2 HD Remaster + Last Mission com External File Loader compatível com a versão atual da Steam (10/09/2026).",
+    "releaseNotes": "Tradução completa do FFX-2 HD Remaster + Last Mission com External File Loader atualizado.",
     "downloadUrl": "https://github.com/RodrigoBergenthal/FFX-2-Traducao-PT-BR/releases/download/v1.2/FFX-2-Traducao-PT-BR-v1.2.zip",
     "releasePageUrl": "https://github.com/RodrigoBergenthal/FFX-2-Traducao-PT-BR/releases/tag/v1.2",
     "sha256": "FE2CB87B577FF263F38E5F4277CCFFDB03FDC73FD7C9F49E9F32B3F3EC959266",
     "expectedModFileCount": 1151
   },
   "ffxTranslation": {
-    "version": "1.2 (Tribo Gamer / Central de Traduções)",
+    "version": "1.2 (Brazilian Warriors / Tribo Gamer)",
     "officialPageUrl": "https://www.centraldetraducoes.net.br/2017/04/traducao-do-final-fantasy-x-hd-remaster-pc.html",
     "archivePassword": "centraldetraducoes.net.br",
     "knownTranslatedFfxVbfSize": 20800492437,
     "knownTranslatedMetamenuVbfSize": 36982389,
-    "credits": "Tribo Gamer / Central de Traduções (Rhadamants, Heero Yui, Sergio-F, Brtraducoes, TyAgO-ExTrEmE)",
-    "notes": "Instalador oficial distribuído pela Central de Traduções. O Launcher detecta automaticamente a instalação, permite importar o pacote baixado (.rar ou .exe) e acionar o desinstalador oficial com segurança."
+    "credits": "Brazilian Warriors & Tribo Gamer / Central de Traduções (Rhadamants, Heero Yui, Sergio-F, Brtraducoes, TyAgO-ExTrEmE)",
+    "notes": "Integrado de forma otimizada via data\\mods no pacote unificado v2.0 (zero modificação do FFX_Data.vbf)."
   }
 }

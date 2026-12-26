@@ -6,26 +6,30 @@ namespace FfxLauncher.Services;
 
 public sealed class DiagnosticService
 {
-    public static string GetCurrentLauncherVersion()
+    public static string GetCurrentAppVersion()
     {
         var v = Assembly.GetExecutingAssembly().GetName().Version;
-        return v is null ? "1.0.0" : $"{v.Major}.{v.Minor}.{v.Build}";
+        return v is null ? "2.0.0" : $"{v.Major}.{v.Minor}.{v.Build}";
     }
 
     public async Task<DiagnosticResult> InspectAsync(string? gameDir, RemoteManifest manifest, LocalState state, CancellationToken ct = default)
     {
+        var currentVer = GetCurrentAppVersion();
         var res = new DiagnosticResult
         {
-            CurrentLauncherVersion = GetCurrentLauncherVersion(),
-            RemoteLauncherVersion = manifest.Launcher.Version,
-            LauncherUpdateAvailable = ManifestService.IsNewerVersion(manifest.Launcher.Version, GetCurrentLauncherVersion())
+            CurrentAppVersion = currentVer,
+            RemoteAppVersion = manifest.Launcher.Version,
+            AppUpdateAvailable = ManifestService.IsNewerVersion(manifest.Launcher.Version, currentVer),
+            RemotePackVersion = manifest.UnifiedTranslation.Version,
+            InstalledPackVersion = state.InstalledUnifiedVersion ?? ""
         };
 
         if (string.IsNullOrWhiteSpace(gameDir) || !SteamLocator.IsValidGameDirectory(gameDir))
         {
             res.GameFound = false;
-            res.SteamBuildHealth = ComponentHealth.Missing;
-            res.SteamBuildMessage = "Pasta do jogo não localizada. Selecione manualmente a pasta do FFX/X-2 HD Remaster.";
+            res.OverallStatus = InstallStatus.GameNotFound;
+            res.Headline = "Pasta do jogo não encontrada";
+            res.Detail = "Clique em 'Alterar pasta' abaixo e selecione FINAL FANTASY FFX&FFX-2 HD Remaster.";
             return res;
         }
 
@@ -34,172 +38,103 @@ public sealed class DiagnosticService
 
         var ffxExe = Path.Combine(gameDir, "FFX.exe");
         var ffx2Exe = Path.Combine(gameDir, "FFX-2.exe");
-        var origLauncher = Path.Combine(gameDir, "FFX&X-2_LAUNCHER.exe");
-        var willExe = Path.Combine(gameDir, "FFX&X-2_Will.exe");
-
-        res.FfxExeExists = File.Exists(ffxExe);
-        res.Ffx2ExeExists = File.Exists(ffx2Exe);
-        res.OriginalLauncherExists = File.Exists(origLauncher);
-        res.WillExeExists = File.Exists(willExe);
-
-        // Compute hashes in parallel
-        var loaderDllPath = Path.Combine(gameDir, "modules", "ff10-file-loader.dll");
         var dinputActive = Path.Combine(gameDir, "dinput8.dll");
         var dinputDisabled = Path.Combine(gameDir, "dinput8.dll.disabled");
+        var simpleLog = Path.Combine(gameDir, "simpleLog.dll");
+        var loaderDll = Path.Combine(gameDir, "modules", "ff10-file-loader.dll");
 
         var tFfx = HashService.ComputeSha256Async(ffxExe, ct);
         var tFfx2 = HashService.ComputeSha256Async(ffx2Exe, ct);
-        var tLoader = HashService.ComputeSha256Async(loaderDllPath, ct);
+        var tDinput = HashService.ComputeSha256Async(dinputActive, ct);
+        var tSimple = HashService.ComputeSha256Async(simpleLog, ct);
+        var tLoader = HashService.ComputeSha256Async(loaderDll, ct);
 
-        await Task.WhenAll(tFfx, tFfx2, tLoader);
+        await Task.WhenAll(tFfx, tFfx2, tDinput, tSimple, tLoader);
 
-        res.FfxExeSha256 = tFfx.Result;
-        res.Ffx2ExeSha256 = tFfx2.Result;
-        res.LoaderDllSha256 = tLoader.Result;
+        var ffxMatch = HashService.EqualsHash(tFfx.Result, manifest.SupportedSteamBuild.FfxExeSha256);
+        var ffx2Match = HashService.EqualsHash(tFfx2.Result, manifest.SupportedSteamBuild.Ffx2ExeSha256);
+        res.SteamBuildMatched = ffxMatch && ffx2Match;
 
-        // 1. Steam Build Verification
-        var ffxMatch = HashService.EqualsHash(res.FfxExeSha256, manifest.SupportedSteamBuild.FfxExeSha256);
-        var ffx2Match = HashService.EqualsHash(res.Ffx2ExeSha256, manifest.SupportedSteamBuild.Ffx2ExeSha256);
-        if (ffxMatch && ffx2Match)
-        {
-            res.SteamBuildHealth = ComponentHealth.Ok;
-            res.SteamBuildMessage = $"Build Steam compatível verificada ({manifest.SupportedSteamBuild.BuildDate}).";
-        }
-        else
-        {
-            res.SteamBuildHealth = ComponentHealth.Warning;
-            res.SteamBuildMessage = "Executável Steam diferente da build de referência (" + manifest.SupportedSteamBuild.BuildDate + "). Verifique se há atualização do External File Loader.";
-        }
+        res.LoaderDisabled = !File.Exists(dinputActive) && File.Exists(dinputDisabled);
+        res.LoaderActiveAndValid =
+            File.Exists(dinputActive) &&
+            File.Exists(simpleLog) &&
+            File.Exists(loaderDll) &&
+            HashService.EqualsHash(tDinput.Result, manifest.Loader.Dinput8Sha256) &&
+            HashService.EqualsHash(tSimple.Result, manifest.Loader.SimpleLogSha256) &&
+            HashService.EqualsHash(tLoader.Result, manifest.Loader.Ff10FileLoaderSha256);
 
-        // 2. External File Loader status
-        var hasDinputActive = File.Exists(dinputActive);
-        var hasDinputDisabled = !hasDinputActive && File.Exists(dinputDisabled);
-        var hasLoaderDll = File.Exists(loaderDllPath);
+        // Count installed files in data\mods for both games
+        var ffxModsA = Path.Combine(gameDir, "data", "mods", "ffx_ps2", "ffx");
+        var ffxModsB = Path.Combine(gameDir, "data", "mods", "ffx_data");
+        var ffx2Mods = Path.Combine(gameDir, "data", "mods", "ffx_ps2", "ffx2");
 
-        res.LoaderPresent = (hasDinputActive || hasDinputDisabled) && hasLoaderDll;
-        res.LoaderDisabled = hasDinputDisabled;
+        int ffxCount = 0;
+        if (Directory.Exists(ffxModsA)) ffxCount += Directory.EnumerateFiles(ffxModsA, "*", SearchOption.AllDirectories).Count();
+        if (Directory.Exists(ffxModsB)) ffxCount += Directory.EnumerateFiles(ffxModsB, "*", SearchOption.AllDirectories).Count();
+        res.FfxModFileCount = ffxCount;
 
-        if (!res.LoaderPresent)
-        {
-            res.LoaderHealth = ComponentHealth.Missing;
-            res.LoaderMessage = "External File Loader não instalado.";
-        }
-        else if (hasDinputDisabled)
-        {
-            res.LoaderHealth = ComponentHealth.Disabled;
-            res.LoaderMessage = "External File Loader pausado (tradução FFX-2 desativada temporariamente).";
-        }
-        else if (HashService.EqualsHash(res.LoaderDllSha256, manifest.Loader.Ff10FileLoaderSha256))
-        {
-            res.LoaderHealth = ComponentHealth.Ok;
-            res.LoaderMessage = $"External File Loader v{manifest.Loader.Version} verificado (SHA-256 OK).";
-        }
-        else
-        {
-            res.LoaderHealth = ComponentHealth.UpdateAvailable;
-            res.LoaderMessage = $"Versão desatualizada de ff10-file-loader.dll detectada. Atualize para v{manifest.Loader.Version}!";
-        }
+        if (Directory.Exists(ffx2Mods))
+            res.Ffx2ModFileCount = Directory.EnumerateFiles(ffx2Mods, "*", SearchOption.AllDirectories).Count();
 
-        // 3. FFX-2 PT-BR mod files check
-        var ffx2ModsDir = Path.Combine(gameDir, "data", "mods", "ffx_ps2", "ffx2");
-        if (Directory.Exists(ffx2ModsDir))
+        // Check if legacy 20 GB VBF backup still exists
+        var backupVbf = Path.Combine(gameDir, "Backup", "data", "FFX_Data.vbf");
+        if (File.Exists(backupVbf))
         {
-            res.Ffx2ModFileCount = Directory.EnumerateFiles(ffx2ModsDir, "*", SearchOption.AllDirectories).Count();
-        }
-
-        if (res.Ffx2ModFileCount == 0)
-        {
-            res.Ffx2Health = ComponentHealth.Missing;
-            res.Ffx2DetectedVersion = "Não instalado";
-            res.Ffx2Message = "Tradução PT-BR do FFX-2 ainda não instalada.";
-        }
-        else if (res.LoaderDisabled)
-        {
-            res.Ffx2Health = ComponentHealth.Disabled;
-            res.Ffx2DetectedVersion = state.InstalledFfx2Version ?? manifest.Ffx2Translation.Version;
-            res.Ffx2Message = $"{res.Ffx2ModFileCount} arquivos presentes (pausado — clique em Ativar para jogar em PT-BR).";
-        }
-        else if (res.LoaderHealth == ComponentHealth.UpdateAvailable ||
-                 (!string.IsNullOrWhiteSpace(state.InstalledFfx2Version) &&
-                  ManifestService.IsNewerVersion(manifest.Ffx2Translation.Version, state.InstalledFfx2Version)))
-        {
-            res.Ffx2Health = ComponentHealth.UpdateAvailable;
-            res.Ffx2DetectedVersion = state.InstalledFfx2Version ?? "Antiga";
-            res.Ffx2Message = $"Nova versão v{manifest.Ffx2Translation.Version} disponível para atualização!";
-        }
-        else if (res.LoaderHealth == ComponentHealth.Ok && res.Ffx2ModFileCount >= 900)
-        {
-            res.Ffx2Health = ComponentHealth.Ok;
-            res.Ffx2DetectedVersion = string.IsNullOrWhiteSpace(state.InstalledFfx2Version)
-                ? manifest.Ffx2Translation.Version
-                : state.InstalledFfx2Version;
-            res.Ffx2Message = $"Instalado e atualizado ({res.Ffx2ModFileCount} arquivos em data\\mods + Loader compatível).";
-        }
-        else
-        {
-            res.Ffx2Health = ComponentHealth.Warning;
-            res.Ffx2DetectedVersion = state.InstalledFfx2Version ?? "Incompleto";
-            res.Ffx2Message = $"Instalação parcial detectada ({res.Ffx2ModFileCount} arquivos). Recomenda-se reinstalar/atualizar.";
-        }
-
-        // 4. FFX PT-BR (Tribo Gamer / Central de Traduções) check
-        var ffxVbf = Path.Combine(gameDir, "data", "FFX_Data.vbf");
-        var metamenuVbf = Path.Combine(gameDir, "data", "metamenu.vbf");
-        var uninstaller = Path.Combine(gameDir, "Desinstalador.exe");
-        var backupDir = Path.Combine(gameDir, "Backup");
-
-        res.FfxOfficialUninstallerExists = File.Exists(uninstaller);
-        if (File.Exists(ffxVbf)) res.FfxVbfSizeBytes = new FileInfo(ffxVbf).Length;
-        if (File.Exists(metamenuVbf)) res.MetamenuVbfSizeBytes = new FileInfo(metamenuVbf).Length;
-
-        if (Directory.Exists(backupDir))
-        {
+            res.LegacyVbfBackupDetected = true;
             try
             {
-                res.BackupTotalBytes = Directory.EnumerateFiles(backupDir, "*", SearchOption.AllDirectories)
+                res.LegacyBackupBytes = Directory.EnumerateFiles(Path.Combine(gameDir, "Backup"), "*", SearchOption.AllDirectories)
                     .Sum(f => new FileInfo(f).Length);
             }
             catch { }
         }
 
-        var vbfChanged = res.FfxVbfSizeBytes > 0 && res.FfxVbfSizeBytes != manifest.SupportedSteamBuild.OriginalFfxVbfSize;
-        var metamenuChanged = res.MetamenuVbfSizeBytes > 0 && res.MetamenuVbfSizeBytes != manifest.SupportedSteamBuild.OriginalMetamenuVbfSize;
-        res.FfxTranslatedDetected = vbfChanged || (res.FfxOfficialUninstallerExists && res.BackupTotalBytes > 0);
-        res.MetamenuTranslatedDetected = metamenuChanged;
+        bool hasBothGamesFiles =
+            res.FfxModFileCount >= (manifest.UnifiedTranslation.ExpectedFfxFiles - 5) &&
+            res.Ffx2ModFileCount >= (manifest.UnifiedTranslation.ExpectedFfx2Files - 5);
 
-        if (res.FfxTranslatedDetected)
+        bool hasAnyInstalled = res.TotalModFileCount > 0 || File.Exists(dinputActive) || res.LoaderDisabled;
+
+        res.PackUpdateAvailable = hasBothGamesFiles && (
+            !res.LoaderActiveAndValid ||
+            (!string.IsNullOrWhiteSpace(state.InstalledUnifiedVersion) &&
+             ManifestService.IsNewerVersion(manifest.UnifiedTranslation.Version, state.InstalledUnifiedVersion)));
+
+        if (!res.SteamBuildMatched)
         {
-            res.FfxHealth = ComponentHealth.Ok;
-            var menuNote = res.MetamenuTranslatedDetected ? " + menu inicial traduzido" : "";
-            var bkpNote = res.BackupTotalBytes > 0
-                ? $" (Backup: {res.BackupTotalBytes / (1024.0 * 1024.0 * 1024.0):F1} GB)"
-                : "";
-            res.FfxMessage = $"Tradução Tribo Gamer / Central de Traduções detectada{menuNote}{bkpNote}.";
+            res.OverallStatus = InstallStatus.SteamMismatch;
+            res.Headline = "Nova build da Steam detectada";
+            res.Detail = $"Build de referência: {manifest.SupportedSteamBuild.BuildDate}. Clique em 'Verificar Atualização' para checar novo patch.";
+        }
+        else if (!hasAnyInstalled)
+        {
+            res.OverallStatus = InstallStatus.NotInstalled;
+            res.Headline = "Pronto para instalar (FFX + FFX-2)";
+            res.Detail = "1 clique aplica a tradução nos dois jogos (~18 MB) sem modificar os arquivos VBF.";
+        }
+        else if (res.AppUpdateAvailable || res.PackUpdateAvailable)
+        {
+            res.OverallStatus = InstallStatus.UpdateAvailable;
+            res.Headline = res.AppUpdateAvailable
+                ? $"Nova versão do instalador disponível (v{res.RemoteAppVersion})"
+                : $"Atualização da tradução disponível (v{res.RemotePackVersion})";
+            res.Detail = "Clique em 'Verificar Atualização' ou 'Instalar' para atualizar agora.";
+        }
+        else if (res.LoaderActiveAndValid && hasBothGamesFiles)
+        {
+            res.OverallStatus = InstallStatus.InstalledUpToDate;
+            var verLabel = string.IsNullOrWhiteSpace(state.InstalledUnifiedVersion)
+                ? manifest.UnifiedTranslation.Version
+                : state.InstalledUnifiedVersion;
+            res.Headline = $"FFX + FFX-2 PT-BR v{verLabel} ativos";
+            res.Detail = $"{res.TotalModFileCount:N0} arquivos verificados (SHA-256 OK) · Abra o jogo normalmente pela Steam.";
         }
         else
         {
-            res.FfxHealth = ComponentHealth.Missing;
-            res.FfxMessage = "FFX_Data.vbf original em inglês. Baixe o pacote da Central de Traduções e instale por aqui.";
-        }
-
-        // 5. hook.log inspection
-        var hookLog = Path.Combine(gameDir, "hook.log");
-        if (File.Exists(hookLog))
-        {
-            try
-            {
-                res.HookLogContent = await File.ReadAllTextAsync(hookLog, ct);
-                res.HookLogOk = res.HookLogContent.Contains("ff10-file-loader.dll", StringComparison.OrdinalIgnoreCase) &&
-                                !res.HookLogContent.Contains("failed", StringComparison.OrdinalIgnoreCase);
-            }
-            catch
-            {
-                res.HookLogContent = "(Não foi possível ler hook.log no momento)";
-            }
-        }
-        else
-        {
-            res.HookLogContent = "(hook.log ainda não gerado — será criado assim que o jogo for aberto com o Loader ativo)";
+            res.OverallStatus = InstallStatus.NeedsRepair;
+            res.Headline = "Instalação incompleta ou pausada";
+            res.Detail = $"FFX: {res.FfxModFileCount} arquivos · FFX-2: {res.Ffx2ModFileCount} arquivos · Clique em 'Reparar' para corrigir.";
         }
 
         return res;

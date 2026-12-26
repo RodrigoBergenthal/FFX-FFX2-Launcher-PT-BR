@@ -5,7 +5,7 @@ namespace FfxLauncher.Models;
 public sealed class RemoteManifest
 {
     [JsonPropertyName("schemaVersion")]
-    public int SchemaVersion { get; set; } = 1;
+    public int SchemaVersion { get; set; } = 2;
 
     [JsonPropertyName("updatedAt")]
     public string UpdatedAt { get; set; } = "";
@@ -19,6 +19,10 @@ public sealed class RemoteManifest
     [JsonPropertyName("loader")]
     public LoaderManifestInfo Loader { get; set; } = new();
 
+    [JsonPropertyName("unifiedTranslation")]
+    public UnifiedTranslationManifestInfo UnifiedTranslation { get; set; } = new();
+
+    // Kept for backward compatibility with v1.0.0 clients reading manifest.json
     [JsonPropertyName("ffx2Translation")]
     public Ffx2ManifestInfo Ffx2Translation { get; set; } = new();
 
@@ -29,7 +33,7 @@ public sealed class RemoteManifest
 public sealed class LauncherManifestInfo
 {
     [JsonPropertyName("version")]
-    public string Version { get; set; } = "1.0.0";
+    public string Version { get; set; } = "2.0.0";
 
     [JsonPropertyName("releaseNotes")]
     public string ReleaseNotes { get; set; } = "";
@@ -80,6 +84,36 @@ public sealed class LoaderManifestInfo
     public string Notes { get; set; } = "";
 }
 
+public sealed class UnifiedTranslationManifestInfo
+{
+    [JsonPropertyName("version")]
+    public string Version { get; set; } = "2.0";
+
+    [JsonPropertyName("releaseNotes")]
+    public string ReleaseNotes { get; set; } = "";
+
+    [JsonPropertyName("downloadUrl")]
+    public string DownloadUrl { get; set; } = "";
+
+    [JsonPropertyName("releasePageUrl")]
+    public string ReleasePageUrl { get; set; } = "";
+
+    [JsonPropertyName("sha256")]
+    public string Sha256 { get; set; } = "";
+
+    [JsonPropertyName("sizeBytes")]
+    public long SizeBytes { get; set; } = 18625080;
+
+    [JsonPropertyName("expectedFfxFiles")]
+    public int ExpectedFfxFiles { get; set; } = 933;
+
+    [JsonPropertyName("expectedFfx2Files")]
+    public int ExpectedFfx2Files { get; set; } = 1151;
+
+    [JsonPropertyName("expectedTotalModFiles")]
+    public int ExpectedTotalModFiles { get; set; } = 2084;
+}
+
 public sealed class Ffx2ManifestInfo
 {
     [JsonPropertyName("version")]
@@ -110,13 +144,13 @@ public sealed class FfxManifestInfo
     public string OfficialPageUrl { get; set; } = "";
 
     [JsonPropertyName("archivePassword")]
-    public string ArchivePassword { get; set; } = "centraldetraducoes.net.br";
+    public string ArchivePassword { get; set; } = "";
 
     [JsonPropertyName("knownTranslatedFfxVbfSize")]
-    public long KnownTranslatedFfxVbfSize { get; set; } = 20800492437;
+    public long KnownTranslatedFfxVbfSize { get; set; }
 
     [JsonPropertyName("knownTranslatedMetamenuVbfSize")]
-    public long KnownTranslatedMetamenuVbfSize { get; set; } = 36982389;
+    public long KnownTranslatedMetamenuVbfSize { get; set; }
 
     [JsonPropertyName("credits")]
     public string Credits { get; set; } = "";
