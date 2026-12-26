@@ -1,4 +1,4 @@
-<div align="center">
+﻿<div align="center">
 
 # FINAL FANTASY X / X-2 HD Remaster — Tradução PT-BR
 
@@ -6,7 +6,7 @@
 
 [![Build .NET 8](https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/actions/workflows/build.yml/badge.svg)](https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/actions/workflows/build.yml)
 [![Versão](https://img.shields.io/badge/Vers%C3%A3o-v2.0.1-22d3ee?style=for-the-badge)](https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/latest)
-[![Pacote](https://img.shields.io/badge/Pacote%20Unificado-17%2C8%20MB-f59e0b?style=for-the-badge)](https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/latest)
+[![Pacote](https://img.shields.io/badge/Pacote%20Unificado-v2.1%20%C2%B7%2017%2C7%20MB-f59e0b?style=for-the-badge)](https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/latest)
 [![Guia na Steam](https://img.shields.io/badge/Guia%20na%20Steam-Comunidade%20BR-1b2838?style=for-the-badge&logo=steam&logoColor=white)](https://steamcommunity.com/sharedfiles/filedetails/?id=3789483298)
 [![Plataforma](https://img.shields.io/badge/Windows%2010%2F11-64--bit-0ea5e9?style=for-the-badge)](#como-usar-passo-a-passo)
 [![Steam Deck](https://img.shields.io/badge/Steam%20Deck%20%2F%20Linux-ZIP%20Manual-10b981?style=for-the-badge)](#steam-deck--linux-proton)
@@ -25,7 +25,7 @@
 Uma ferramenta **gratuita, aberta e direta ao ponto** que instala e mantém atualizadas as traduções em **Português do Brasil** dos **dois jogos da coletânea** — **Final Fantasy X** e **Final Fantasy X-2 (+ Last Mission)** — em **segundos**, sem burocracia e sem modificar os arquivos originais da Steam.
 
 - **Sem launcher extra antes da Steam:** você abre o aplicativo, clica em **Instalar**, fecha e joga normalmente pela **Steam**.
-- **Sem precisar de 26 GB livres:** em vez de fazer cópia e repack do arquivo gigante `FFX_Data.vbf` (20,7 GB), toda a tradução dos **dois jogos** (`2.084` arquivos) é carregada de forma limpa via *External File Loader* (`data\mods\`), ocupando apenas **~17,8 MB** para baixar.
+- **Sem precisar de 26 GB livres:** em vez de fazer cópia e repack do arquivo gigante `FFX_Data.vbf` (20,7 GB), toda a tradução dos **dois jogos** (`2.084` arquivos) é carregada de forma limpa via *External File Loader* (`data\mods\`), ocupando apenas **~17,7 MB** para baixar.
 - **Baixe uma única vez:** sempre que sair uma correção de texto ou um patch após atualização da Steam, basta abrir o mesmo aplicativo e clicar em **Verificar Atualização**.
 
 <div align="center">
@@ -66,12 +66,12 @@ Ao abrir o aplicativo, ele faz tudo automaticamente:
 
 | Botão | O que faz |
 |---|---|
-| **`INSTALAR`** *(ou **`ATUALIZAR`**)* | Baixa o pacote unificado (`17,8 MB`), valida o **SHA-256** e instala automaticamente **FFX PT-BR (`933` arquivos) + FFX-2 & Last Mission PT-BR (`1.151` arquivos) + External File Loader** em `data\mods\`. Se detectar um backup antigo de 20 GB da instalação VBF tradicional, oferece restaurar o VBF original e liberar o espaço no seu SSD! |
+| **`INSTALAR`** *(ou **`ATUALIZAR`**)* | Baixa o pacote unificado (`17,7 MB`), valida o **SHA-256** e instala automaticamente **FFX PT-BR (`933` arquivos, com telas iniciais limpas) + FFX-2 & Last Mission PT-BR (`1.151` arquivos) + External File Loader** em `data\mods\`. Se detectar um backup antigo de 20 GB da instalação VBF tradicional, oferece restaurar o VBF original e liberar o espaço no seu SSD! |
 | **`REPARAR`** | Rebaixa e revalida todos os **2.084 arquivos** + DLLs do *External File Loader* (`SHA-256`), corrigindo qualquer arquivo corrompido, faltante ou tradução desativada. |
 | **`VERIFICAR ATUALIZAÇÃO`** | Consulta instantaneamente o [`manifest.json`](manifest.json) no GitHub. Se houver nova versão do **próprio aplicativo** ou do **pacote de tradução/loader** (por exemplo, após um patch da Square Enix na Steam), oferece a atualização automática em 1 clique. |
 
 ### 4. Jogue pela Steam normalmente!
-Assim que aparecer **`● FFX + FFX-2 PT-BR v2.0 ativos — 2.084 arquivos verificados (SHA-256 OK)`**, pode fechar o instalador e abrir o jogo normalmente pela sua biblioteca **Steam**.
+Assim que aparecer **`● FFX + FFX-2 PT-BR v2.1 ativos — 2.084 arquivos verificados (SHA-256 OK)`**, pode fechar o instalador e abrir o jogo normalmente pela sua biblioteca **Steam**.
 
 ### Como Desinstalar (100% reversível)
 Basta clicar em **`Desinstalar`** no canto inferior direito do aplicativo. Ele remove apenas o *External File Loader* e a pasta `data\mods\`, devolvendo os dois jogos ao inglês original em 1 segundo — sem afetar seus saves.
@@ -81,7 +81,7 @@ Basta clicar em **`Desinstalar`** no canto inferior direito do aplicativo. Ele r
 ## Steam Deck / Linux (Proton)
 
 Se você joga no **Steam Deck** ou **Linux**:
-1. Na aba **[Releases](https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/latest)**, baixe o pacote **`FFX-FFX2-Traducao-PTBR-v2.0.zip`** (`17,8 MB`).
+1. Na aba **[Releases](https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/latest)**, baixe o pacote **`FFX-FFX2-Traducao-PTBR-v2.1.zip`** (`17,7 MB`).
 2. Extraia o conteúdo diretamente na pasta raiz do jogo (`.../steamapps/common/FINAL FANTASY FFX&FFX-2 HD Remaster/`), ao lado de `FFX.exe` e `FFX-2.exe`.
 3. Na Steam, abra **Propriedades do jogo → Geral → Opções de Inicialização** e adicione:
    ```bash
@@ -153,3 +153,4 @@ Todo o mérito pelas traduções pertence às equipes da comunidade brasileira q
 - **External File Loader (`ff10-file-loader.dll`):** **ffgriever** *(offsets Steam 2026 atualizados por **ManoXande**)*
 
 *(Projeto 100% gratuito, comunitário e sem fins lucrativos. Caso algum autor original deseje ajustes de crédito ou remoção de conteúdo, abra uma Issue neste repositório.)*
+
