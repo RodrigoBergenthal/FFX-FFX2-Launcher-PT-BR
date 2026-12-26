@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-26T20:00:00Z",
+  "launcher": {
+    "version": "1.0.0",
+    "releaseNotes": "Lançamento inicial do Launcher Unificado PT-BR para FFX & FFX-2 HD Remaster (Steam) com verificador de atualizações, gerenciamento do FFX-2 PT-BR v1.2, integração oficial com o FFX PT-BR (Tribo Gamer / Central de Traduções) e diagnóstico de integridade.",
+    "downloadUrl": "https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/download/v1.0.0/FFX-FFX2-Launcher-PTBR.exe",
+    "releasePageUrl": "https://github.com/RodrigoBergenthal/FFX-FFX2-Launcher-PT-BR/releases/tag/v1.0.0",
+    "sha256": "3A6672A12BE25EF789EFD0C1944DBFA1990A32FFE71342EB1A5ADDBB05C3391B"
+  },
+  "supportedSteamBuild": {
+    "buildDate": "2026-09-10",
+    "ffxExeSha256": "0537B2A1047F3266E73495CD4E35F63F0777F4231D417699F979954686DA686D",
+    "ffx2ExeSha256": "6EA7F142F129A43BDAEA7EAABDA4477A9057E60D12FDAE367530C63E9A14CD69",
+    "originalFfxVbfSize": 20701622962,
+    "originalMetamenuVbfSize": 21709755
+  },
+  "loader": {
+    "version": "1.1.2-steam-2026-09-10",
+    "ff10FileLoaderSha256": "A9FF3A657D15E0DCDAA8C05FD274A70F9E0DF595C6A799244DE9740F0ACB207A",
+    "dinput8Sha256": "F46FA3BDD8FD3DEEB1A3CC32DA2927346F88C4410D92100056E5E3FB886E8E3C",
+    "simpleLogSha256": "CED4BFA774850EEA4CC513A7D19F87EADED87414F40B9204541438A173CABE2D",
+    "notes": "External File Loader atualizado com offsets para o patch Steam de 10/09/2026 (FFX.exe e FFX-2.exe)."
+  },
+  "ffx2Translation": {
+    "version": "1.2",
+    "releaseNotes": "Tradução completa do FFX-2 HD Remaster + Last Mission com External File Loader compatível com a versão atual da Steam (10/09/2026).",
+    "downloadUrl": "https://github.com/RodrigoBergenthal/FFX-2-Traducao-PT-BR/releases/download/v1.2/FFX-2-Traducao-PT-BR-v1.2.zip",
+    "releasePageUrl": "https://github.com/RodrigoBergenthal/FFX-2-Traducao-PT-BR/releases/tag/v1.2",
+    "sha256": "FE2CB87B577FF263F38E5F4277CCFFDB03FDC73FD7C9F49E9F32B3F3EC959266",
+    "expectedModFileCount": 1151
+  },
+  "ffxTranslation": {
+    "version": "1.2 (Tribo Gamer / Central de Traduções)",
+    "officialPageUrl": "https://www.centraldetraducoes.net.br/2017/04/traducao-do-final-fantasy-x-hd-remaster-pc.html",
+    "archivePassword": "centraldetraducoes.net.br",
+    "knownTranslatedFfxVbfSize": 20800492437,
+    "knownTranslatedMetamenuVbfSize": 36982389,
+    "credits": "Tribo Gamer / Central de Traduções (Rhadamants, Heero Yui, Sergio-F, Brtraducoes, TyAgO-ExTrEmE)",
+    "notes": "Instalador oficial distribuído pela Central de Traduções. O Launcher detecta automaticamente a instalação, permite importar o pacote baixado (.rar ou .exe) e acionar o desinstalador oficial com segurança."
+  }
+}

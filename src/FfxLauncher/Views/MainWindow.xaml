@@ -1,0 +1,516 @@
+<Window x:Class="FfxLauncher.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FFX &amp; FFX-2 HD Remaster — Launcher PT-BR"
+        Width="1040" Height="680"
+        MinWidth="920" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgDeepBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        FontFamily="Segoe UI">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ==================== SIDEBAR ==================== -->
+        <Border Grid.Column="0" Background="{StaticResource BgPanelBrush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+            <Grid Margin="16,20,16,16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Brand Header -->
+                <StackPanel Grid.Row="0" Margin="4,0,4,24">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
+                                BorderBrush="{StaticResource AccentCyanBrush}" BorderThickness="1.5">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#0D223D" Offset="0"/>
+                                    <GradientStop Color="#0E4A66" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <TextBlock Text="X" FontSize="22" FontWeight="Bold"
+                                       Foreground="{StaticResource AccentGoldBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="FFX &amp; FFX-2" FontSize="17" FontWeight="Bold"
+                                       Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <TextBlock Text="LAUNCHER PT-BR" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{StaticResource AccentCyanBrush}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Border Background="#0B1324" BorderBrush="#1E304F" BorderThickness="1"
+                            CornerRadius="6" Padding="8,5" Margin="0,14,0,0">
+                        <DockPanel>
+                            <TextBlock x:Name="TxtSidebarVersion" Text="v1.0.0" FontSize="11.5"
+                                       Foreground="{StaticResource TextSecondaryBrush}" DockPanel.Dock="Left"/>
+                            <TextBlock x:Name="TxtSyncState" Text="Sincronizando..." FontSize="11.5"
+                                       Foreground="{StaticResource AccentCyanBrush}" HorizontalAlignment="Right"/>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Navigation -->
+                <StackPanel Grid.Row="1">
+                    <TextBlock Text="NAVEGAÇÃO" FontSize="10.5" FontWeight="Bold"
+                               Foreground="#64748B" Margin="10,0,0,8"/>
+                    <RadioButton x:Name="NavPlay" Style="{StaticResource NavRadioButton}"
+                                 Content="Jogar" IsChecked="True" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavTranslations" Style="{StaticResource NavRadioButton}"
+                                 Content="Traduções &amp; Atualizações" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavDiagnostics" Style="{StaticResource NavRadioButton}"
+                                 Content="Diagnóstico &amp; Pasta" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavCredits" Style="{StaticResource NavRadioButton}"
+                                 Content="Créditos &amp; Sobre" Checked="Nav_Checked"/>
+                </StackPanel>
+
+                <!-- Sidebar Footer -->
+                <StackPanel Grid.Row="2">
+                    <Button x:Name="BtnSidebarCheckUpdates" Style="{StaticResource SecondaryButton}"
+                            Content="Verificar Atualizações" Click="BtnCheckUpdates_Click"
+                            Margin="0,0,0,10"/>
+                    <TextBlock Text="Comunidade BR · GitHub Releases" FontSize="11"
+                               Foreground="#64748B" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ==================== MAIN CONTENT ==================== -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Update Available Banner (Hidden unless an update exists) -->
+            <Border x:Name="UpdateBanner" Grid.Row="0" Visibility="Collapsed"
+                    Background="#1E293B" BorderBrush="{StaticResource AccentGoldBrush}"
+                    BorderThickness="0,0,0,1.5" Padding="20,11">
+                <DockPanel>
+                    <Button x:Name="BtnBannerAction" DockPanel.Dock="Right"
+                            Style="{StaticResource GoldButton}" Content="Ver Atualizações"
+                            Padding="14,7" FontSize="12.5" Click="BtnBannerAction_Click"/>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock x:Name="TxtBannerTitle" Text="Atualização disponível!"
+                                   FontWeight="Bold" FontSize="13.5"
+                                   Foreground="{StaticResource AccentGoldBrush}"/>
+                        <TextBlock x:Name="TxtBannerDesc" Text="Há novas versões disponíveis no GitHub."
+                                   FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Steam Patch Warning Banner -->
+            <Border x:Name="SteamWarnBanner" Grid.Row="1" Visibility="Collapsed"
+                    Background="#2D161A" BorderBrush="{StaticResource DangerRedBrush}"
+                    BorderThickness="0,0,0,1.5" Padding="20,10">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}"
+                            Content="Checar Patch" Padding="12,6" FontSize="12"
+                            Click="BtnCheckUpdates_Click"/>
+                    <TextBlock x:Name="TxtSteamWarn" VerticalAlignment="Center" Margin="0,0,12,0"
+                               Foreground="#FECACA" FontSize="12.5" TextWrapping="Wrap"/>
+                </DockPanel>
+            </Border>
+
+            <!-- ==================== PAGE 1: JOGAR ==================== -->
+            <ScrollViewer x:Name="PagePlay" Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="28,24">
+                <StackPanel>
+                    <!-- Hero Header -->
+                    <Border CornerRadius="14" Padding="24,22" Margin="0,0,0,22"
+                            BorderBrush="#25446E" BorderThickness="1">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#0F2342" Offset="0"/>
+                                <GradientStop Color="#0D3554" Offset="0.6"/>
+                                <GradientStop Color="#0B192E" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="FINAL FANTASY X / X-2 HD REMASTER"
+                                           FontSize="11.5" FontWeight="Bold"
+                                           Foreground="{StaticResource AccentCyanBrush}"/>
+                                <TextBlock Text="Central Unificada em Português do Brasil"
+                                           FontSize="24" FontWeight="Bold" Margin="0,4,0,6"
+                                           Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock x:Name="TxtHeroSubtitle"
+                                           Text="Verifique atualizações antes de jogar e inicie diretamente o FFX ou FFX-2 com traduções integradas."
+                                           FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"
+                                           TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="18,0,0,0">
+                                <Border x:Name="PillOverall" Background="#123026" BorderBrush="#22C55E"
+                                        BorderThickness="1" CornerRadius="16" Padding="12,6" HorizontalAlignment="Right">
+                                    <TextBlock x:Name="TxtOverallPill" Text="Verificando..."
+                                               FontSize="12" FontWeight="SemiBold" Foreground="#86EFAC"/>
+                                </Border>
+                                <CheckBox x:Name="ChkAutoCheck" Content="Checar atualizações ao abrir"
+                                          Foreground="{StaticResource TextSecondaryBrush}"
+                                          FontSize="11.5" Margin="0,12,0,0" HorizontalAlignment="Right"
+                                          Checked="ChkAutoCheck_Changed" Unchecked="ChkAutoCheck_Changed"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Game Launch Cards (2 Columns) -->
+                    <Grid Margin="0,0,0,18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- FFX Card -->
+                        <Border Grid.Column="0" Style="{StaticResource CardBorder}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                                    <Border x:Name="BadgePlayFfx" DockPanel.Dock="Right" CornerRadius="10"
+                                            Padding="9,3" Background="#1E293B" VerticalAlignment="Center">
+                                        <TextBlock x:Name="TxtPlayFfxBadge" Text="..." FontSize="11" FontWeight="SemiBold"/>
+                                    </Border>
+                                    <StackPanel>
+                                        <TextBlock Text="FINAL FANTASY X" FontSize="18" FontWeight="Bold"/>
+                                        <TextBlock Text="Tradução Tribo Gamer / Central de Traduções"
+                                                   FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                </DockPanel>
+
+                                <TextBlock x:Name="TxtPlayFfxStatus" Grid.Row="1"
+                                           Text="Analisando pasta do jogo..."
+                                           FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}"
+                                           TextWrapping="Wrap" Margin="0,4,0,18"/>
+
+                                <StackPanel Grid.Row="2" Orientation="Horizontal">
+                                    <Button x:Name="BtnLaunchFfx" Style="{StaticResource PrimaryButton}"
+                                            Content="▶  Jogar Final Fantasy X" Click="BtnLaunchFfx_Click"
+                                            Margin="0,0,10,0"/>
+                                    <Button Style="{StaticResource SecondaryButton}"
+                                            Content="Gerenciar" Click="BtnGoTranslations_Click"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- FFX-2 Card -->
+                        <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                                    <Border x:Name="BadgePlayFfx2" DockPanel.Dock="Right" CornerRadius="10"
+                                            Padding="9,3" Background="#1E293B" VerticalAlignment="Center">
+                                        <TextBlock x:Name="TxtPlayFfx2Badge" Text="..." FontSize="11" FontWeight="SemiBold"/>
+                                    </Border>
+                                    <StackPanel>
+                                        <TextBlock Text="FINAL FANTASY X-2" FontSize="18" FontWeight="Bold"/>
+                                        <TextBlock Text="PT-BR + Last Mission (External File Loader)"
+                                                   FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                </DockPanel>
+
+                                <TextBlock x:Name="TxtPlayFfx2Status" Grid.Row="1"
+                                           Text="Analisando pasta do jogo..."
+                                           FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}"
+                                           TextWrapping="Wrap" Margin="0,4,0,18"/>
+
+                                <StackPanel Grid.Row="2" Orientation="Horizontal">
+                                    <Button x:Name="BtnLaunchFfx2" Style="{StaticResource PrimaryButton}"
+                                            Content="▶  Jogar Final Fantasy X-2" Click="BtnLaunchFfx2_Click"
+                                            Margin="0,0,10,0"/>
+                                    <Button Style="{StaticResource SecondaryButton}"
+                                            Content="Gerenciar" Click="BtnGoTranslations_Click"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- Secondary Launch Options -->
+                    <Border Style="{StaticResource CardBorder}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                                <TextBlock Text="Extras &amp; Inicialização Alternativa" FontSize="14" FontWeight="SemiBold"/>
+                                <TextBlock Text="Abra o menu oficial da coletânea, Eternal Calm / Audio Drama ou inicie via Steam."
+                                           FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            </StackPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button x:Name="BtnLaunchWill" Style="{StaticResource SecondaryButton}"
+                                        Content="Eternal Calm / Will" Click="BtnLaunchWill_Click" Margin="0,0,8,0"/>
+                                <Button x:Name="BtnLaunchOrig" Style="{StaticResource SecondaryButton}"
+                                        Content="Launcher Original" Click="BtnLaunchOriginal_Click" Margin="0,0,8,0"/>
+                                <Button Style="{StaticResource SecondaryButton}"
+                                        Content="Abrir na Steam" Click="BtnLaunchSteam_Click"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ==================== PAGE 2: TRADUÇÕES & ATUALIZAÇÕES ==================== -->
+            <ScrollViewer x:Name="PageTranslations" Grid.Row="2" Visibility="Collapsed"
+                          VerticalScrollBarVisibility="Auto" Padding="28,24">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,18">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}"
+                                Content="↻  Verificar Atualizações Agora" Click="BtnCheckUpdates_Click"/>
+                        <StackPanel>
+                            <TextBlock Text="Traduções &amp; Central de Atualizações" FontSize="22" FontWeight="Bold"/>
+                            <TextBlock x:Name="TxtManifestInfo"
+                                       Text="Verifique e aplique atualizações com segurança via SHA-256 direto do GitHub."
+                                       FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- Card 1: Launcher Self-Update -->
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                    <TextBlock Text="Launcher Unificado PT-BR" FontSize="16" FontWeight="Bold" Margin="0,0,10,0"/>
+                                    <Border x:Name="BadgeModLauncher" CornerRadius="10" Padding="8,2" Background="#1E293B">
+                                        <TextBlock x:Name="TxtModLauncherBadge" Text="v1.0.0" FontSize="11" FontWeight="SemiBold"/>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock x:Name="TxtModLauncherDesc"
+                                           Text="Verifica automaticamente novas versões do Launcher antes de você começar a jogar."
+                                           FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="BtnUpdateLauncher" Style="{StaticResource GoldButton}"
+                                        Content="Atualizar Launcher" Click="BtnUpdateLauncher_Click"
+                                        Visibility="Collapsed" Margin="0,0,8,0"/>
+                                <Button Style="{StaticResource SecondaryButton}"
+                                        Content="Página no GitHub" Click="BtnOpenLauncherRepo_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Card 2: FFX-2 PT-BR + External File Loader -->
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                        <TextBlock Text="Final Fantasy X-2 PT-BR + External File Loader"
+                                                   FontSize="16" FontWeight="Bold" Margin="0,0,10,0"/>
+                                        <Border x:Name="BadgeModFfx2" CornerRadius="10" Padding="8,2" Background="#1E293B">
+                                            <TextBlock x:Name="TxtModFfx2Badge" Text="..." FontSize="11" FontWeight="SemiBold"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock x:Name="TxtModFfx2Desc"
+                                               Text="Tradução completa do FFX-2 + Last Mission via data\mods (sem alterar FFX2_Data.vbf)."
+                                               FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="TxtModLoaderSub" Margin="0,6,0,0"
+                                               FontSize="11.5" Foreground="{StaticResource AccentCyanBrush}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Grid.Row="1" Orientation="Horizontal">
+                                <Button x:Name="BtnInstallFfx2" Style="{StaticResource PrimaryButton}"
+                                        Content="Instalar / Atualizar FFX-2 PT-BR" Click="BtnInstallFfx2_Click" Margin="0,0,10,0"/>
+                                <Button x:Name="BtnToggleFfx2" Style="{StaticResource SecondaryButton}"
+                                        Content="Pausar Tradução" Click="BtnToggleFfx2_Click" Margin="0,0,10,0"/>
+                                <Button x:Name="BtnUninstallFfx2" Style="{StaticResource DangerButton}"
+                                        Content="Desinstalar" Click="BtnUninstallFfx2_Click" Margin="0,0,10,0"/>
+                                <Button Style="{StaticResource SecondaryButton}"
+                                        Content="Release GitHub" Click="BtnOpenFfx2Repo_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Card 3: FFX PT-BR (Tribo Gamer / Central de Traduções) -->
+                    <Border Style="{StaticResource CardBorder}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0" Margin="0,0,0,14">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                    <TextBlock Text="Final Fantasy X PT-BR (Tribo Gamer / Central de Traduções)"
+                                               FontSize="16" FontWeight="Bold" Margin="0,0,10,0"/>
+                                    <Border x:Name="BadgeModFfx" CornerRadius="10" Padding="8,2" Background="#1E293B">
+                                        <TextBlock x:Name="TxtModFfxBadge" Text="..." FontSize="11" FontWeight="SemiBold"/>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock x:Name="TxtModFfxDesc"
+                                           Text="Traduz menus, história, diálogos e menu inicial do FFX HD Remaster. Distribuído oficialmente pela Central de Traduções."
+                                           FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtModFfxHint" Margin="0,6,0,0"
+                                           Text="Dica: baixe o pacote oficial na Central de Traduções e clique em 'Instalar pacote baixado' — o Launcher extrai (com 7-Zip/WinRAR) e abre o instalador oficial automaticamente."
+                                           FontSize="11.5" Foreground="{StaticResource AccentGoldBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Orientation="Horizontal">
+                                <Button Style="{StaticResource PrimaryButton}"
+                                        Content="Instalar pacote baixado (.rar / .exe)" Click="BtnInstallFfxPackage_Click" Margin="0,0,10,0"/>
+                                <Button Style="{StaticResource SecondaryButton}"
+                                        Content="Baixar na Central de Traduções" Click="BtnOpenCentral_Click" Margin="0,0,10,0"/>
+                                <Button x:Name="BtnUninstallFfx" Style="{StaticResource DangerButton}"
+                                        Content="Desinstalar FFX (Oficial)" Click="BtnUninstallFfx_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ==================== PAGE 3: DIAGNÓSTICO ==================== -->
+            <ScrollViewer x:Name="PageDiagnostics" Grid.Row="2" Visibility="Collapsed"
+                          VerticalScrollBarVisibility="Auto" Padding="28,24">
+                <StackPanel>
+                    <TextBlock Text="Diagnóstico &amp; Pasta do Jogo" FontSize="22" FontWeight="Bold" Margin="0,0,0,16"/>
+
+                    <!-- Game Path Card -->
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Diretório da Instalação Steam" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtGamePath" Grid.Column="0" IsReadOnly="True"
+                                         Background="#0B1324" Foreground="{StaticResource TextPrimaryBrush}"
+                                         BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1"
+                                         Padding="10,8" FontSize="12.5" VerticalContentAlignment="Center"/>
+                                <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Alterar..."
+                                        Click="BtnBrowseGame_Click" Margin="8,0,0,0"/>
+                                <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Content="Auto-detectar"
+                                        Click="BtnAutoDetect_Click" Margin="8,0,0,0"/>
+                                <Button Grid.Column="3" Style="{StaticResource SecondaryButton}" Content="Abrir Pasta"
+                                        Click="BtnOpenGameFolder_Click" Margin="8,0,0,0"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Technical Hashes & Status -->
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,10">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}"
+                                        Content="Reanalisar" Padding="12,5" FontSize="12" Click="BtnRefreshDiag_Click"/>
+                                <TextBlock Text="Verificação de Integridade (SHA-256 &amp; Build Steam)"
+                                           FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <TextBox x:Name="TxtDiagSummary" IsReadOnly="True" AcceptsReturn="True"
+                                     Background="#0B1324" Foreground="#CBD5E1"
+                                     BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1"
+                                     FontFamily="Consolas" FontSize="12" Padding="12"
+                                     TextWrapping="Wrap" MinHeight="155"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- hook.log Viewer -->
+                    <Border Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <TextBlock Text="Log do External File Loader (hook.log)" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                            <TextBox x:Name="TxtHookLog" IsReadOnly="True" AcceptsReturn="True"
+                                     Background="#0B1324" Foreground="#A5F3FC"
+                                     BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1"
+                                     FontFamily="Consolas" FontSize="12" Padding="12"
+                                     TextWrapping="Wrap" MinHeight="110"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ==================== PAGE 4: CRÉDITOS ==================== -->
+            <ScrollViewer x:Name="PageCredits" Grid.Row="2" Visibility="Collapsed"
+                          VerticalScrollBarVisibility="Auto" Padding="28,24">
+                <StackPanel>
+                    <TextBlock Text="Créditos &amp; Comunidade" FontSize="22" FontWeight="Bold" Margin="0,0,0,6"/>
+                    <TextBlock Text="Projeto gratuito e open-source feito para unir e facilitar a vida de quem quer jogar Final Fantasy X e X-2 em Português do Brasil."
+                               FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,18"/>
+
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Launcher Unificado PT-BR &amp; Sistema de Atualizações"
+                                       FontSize="15" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}"/>
+                            <TextBlock Text="Desenvolvido e mantido por RodrigoBergenthal (Licença MIT)."
+                                       FontSize="13" Margin="0,4,0,10"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource SecondaryButton}" Content="GitHub: FFX-FFX2-Launcher-PT-BR"
+                                        Click="BtnOpenLauncherRepo_Click" Margin="0,0,10,0"/>
+                                <Button Style="{StaticResource SecondaryButton}" Content="GitHub: FFX-2-Traducao-PT-BR"
+                                        Click="BtnOpenFfx2Repo_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Tradução Final Fantasy X-2 HD Remaster (PT-BR)"
+                                       FontSize="15" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}"/>
+                            <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,4,0,0"
+                                       Text="• ManoXande &amp; MarcioVinicius — Tradução PT-BR do FFX-2 HD Remaster, Last Mission e atualização dos offsets do External File Loader para a build Steam de 2026.&#x0a;• RodrigoBergenthal — Colaboração na tradução, empacotamento e manutenção de releases PT-BR.&#x0a;• ffgriever — Criador do External File Loader (dinput8.dll / ff10-file-loader.dll)."/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <TextBlock Text="Tradução Final Fantasy X HD Remaster (PT-BR)"
+                                       FontSize="15" FontWeight="Bold" Foreground="{StaticResource AccentGoldBrush}"/>
+                            <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,4,0,10"
+                                       Text="• Tribo Gamer / Central de Traduções — Rhadamants (Administração, Tradução, Revisão e Testes), Heero Yui e Sergio-F (Tradução), Brtraducoes e TyAgO-ExTrEmE (Ferramentas e Instalador).&#x0a;• O Launcher respeita integralmente a distribuição oficial da Central de Traduções, sem redistribuir arquivos criptografados sem autorização."/>
+                            <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left"
+                                    Content="Visitar Central de Traduções" Click="BtnOpenCentral_Click"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ==================== BOTTOM STATUS / PROGRESS BAR ==================== -->
+            <Border Grid.Row="3" Background="{StaticResource BgPanelBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0"
+                    Padding="20,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="220"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="TxtStatusBar" Grid.Column="0" Text="Pronto."
+                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <ProgressBar x:Name="ProgressBarMain" Grid.Column="1" Height="8"
+                                 Minimum="0" Maximum="100" Value="0" Visibility="Collapsed"
+                                 Foreground="{StaticResource AccentCyanBrush}" Background="#1E293B"
+                                 BorderThickness="0" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

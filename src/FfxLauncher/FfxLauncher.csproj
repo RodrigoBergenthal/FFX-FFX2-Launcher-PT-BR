@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <AssemblyName>FFX-FFX2-Launcher-PTBR</AssemblyName>
+    <RootNamespace>FfxLauncher</RootNamespace>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Product>FFX &amp; FFX-2 HD Remaster — Launcher PT-BR</Product>
+    <Authors>RodrigoBergenthal</Authors>
+    <Description>Launcher unificado em Português do Brasil para Final Fantasy X / X-2 HD Remaster (Steam) com verificador de atualizações, gerenciador de traduções e diagnóstico.</Description>
+    <Copyright>MIT License © 2026 RodrigoBergenthal</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+</Project>
